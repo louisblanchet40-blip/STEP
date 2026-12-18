@@ -515,9 +515,12 @@ document.addEventListener('dblclick',(e)=>{if(!e.target.closest('input,textarea'
 const HAP={el:null};
 function hapOn(){try{return !S||!S.prefs||S.prefs.haptics!==false;}catch(e){return true;}}
 function hapTick(){try{if(!HAP.el){const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);HAP.el=l;}HAP.el.click();}catch(e){}}
+const HLV=[0,0.6,1,1.8];/* intensité : 1 douce, 2 normale, 3 forte (Android ; sur iPhone la force est fixe) */
+const HAPP={tap:[12],soft:[6],tick:[5],heavy:[45],count:[35],ok:[26,50,40],set:[30,45,30,45,50,45,140],rest:[140,80,140,80,300],done:[50,50,50,50,50,50,400],warn:[40,40,40]};
 function hap(kind){
   if(!hapOn())return;
-  const P={tap:[8],ok:[18,60,28],rest:[120,80,120,80,260],done:[40,50,40,50,40,50,320],warn:[30,40,30]}[kind||'tap']||[8];
+  const lv=HLV[(S&&S.prefs&&S.prefs.hapLevel)||2]||1;
+  const P=(HAPP[kind||'tap']||HAPP.tap).map((v,i)=>i%2===0?Math.max(4,Math.round(v*lv)):v);
   try{if(navigator.vibrate){navigator.vibrate(P);return;}}catch(e){}
   let t=0;P.forEach((v,i)=>{if(i%2===0){setTimeout(hapTick,t);}t+=v;});
 }
@@ -636,7 +639,7 @@ function durApply(m,fromDrag){
   $$('#ruler i').forEach(el=>{el.style.cssText=tickStyle(Number(el.dataset.i),sel);});
   const dc=$('#durcard');if(dc)dc.innerHTML=durCard(m);
   if(!fromDrag){const rs=$('#ruler');if(rs)rs.scrollTo({left:sel*RW,behavior:'smooth'});}
-  if(changed)hap('tap');
+  if(changed)hap('tick');
 }
 function initRuler(){
   const r=$('#ruler');if(!r)return;
@@ -721,9 +724,9 @@ SCREENS.exo=()=>{
   <div class="h2 mt20">Comment faire</div><ol class="steps">${e.st.map((t,i)=>`<li><i>${i+1}</i><span>${esc(t)}</span></li>`).join('')}</ol>${panel}`;
 };
 ONSTEP.kg=(v)=>{S.session.cur.kg=v;save();};ONSTEP.reps=(v)=>{S.session.cur.reps=v;save();};
-AFTER.exo=()=>{const s=S.session;if(!s||!s.rest)return;const tick=()=>{const left=Math.max(0,Math.round((s.rest.end-Date.now())/1000));const el=$('#rc');if(el)el.textContent=fmtClock(left);const rg=$('#rg');if(rg)rg.setAttribute('stroke-dashoffset',String(163.4*(1-left/s.rest.total)));if(left<=0){hap('rest');s.rest=null;save();render();}};tick();every(250,tick);};
+AFTER.exo=()=>{const s=S.session;if(!s||!s.rest)return;let lastL=null;const tick=()=>{const left=Math.max(0,Math.round((s.rest.end-Date.now())/1000));if(left!==lastL){if(lastL!==null&&left>0&&left<=3)hap('count');lastL=left;}const el=$('#rc');if(el)el.textContent=fmtClock(left);const rg=$('#rg');if(rg)rg.setAttribute('stroke-dashoffset',String(163.4*(1-left/s.rest.total)));if(left<=0){hap('rest');s.rest=null;save();render();}};tick();every(250,tick);};
 Object.assign(ACTS,{
-  setDone:()=>{hap('ok');glowBorder();const s=S.session,it=curItem(),e=EXBY[it.id],c=s.cur;it.done.push({kg:c.kg,reps:c.reps});S.last[e.id]={kg:c.kg,reps:c.reps};
+  setDone:()=>{hap('set');glowBorder();const s=S.session,it=curItem(),e=EXBY[it.id],c=s.cur;it.done.push({kg:c.kg,reps:c.reps});S.last[e.id]={kg:c.kg,reps:c.reps};
     if(s.items.every(i=>i.done.length>=i.sets)){save();finishSession();return;}
     const secs=(e.c?90:60)+(it.done.length>=it.sets?15:0);
     if(it.done.length>=it.sets)s.idx=nextIdx(s.idx+1);
@@ -1025,7 +1028,8 @@ Object.assign(ACTS,{
   calToday:()=>{const d=parseYmd(today()),back=(d.getFullYear()*12+d.getMonth())<(CAL.y*12+CAL.m);CAL.y=d.getFullYear();CAL.m=d.getMonth();CAL.sel=today();CAL.dir=back?'slideR':'slideL';RN();},
   calSel:(d)=>{CAL.sel=d.d;CAL.dir='';RN();},
   planGo:(d)=>{const p=planFor(d.d),ci=cycleInfo(d.d);go('lancer',{step:1,focus:p.f,variant:p.v,label:p.l,plan:p,adj:ci.week.adj,minutes:S.prefs.minutes});},
-  hapTog:()=>{S.prefs.haptics=S.prefs.haptics===false;save();RN();if(S.prefs.haptics)hap('ok');},
+  hapTog:()=>{S.prefs.haptics=S.prefs.haptics===false;save();RN();if(S.prefs.haptics)hap('set');},
+  hapLv:(d)=>{S.prefs.hapLevel=Number(d.k);save();RN();hap('set');},
   remTog:(d)=>{S.reminders[d.k]=!S.reminders[d.k];save();RN();},
   icsExport:()=>{
     const R_=S.reminders,mon=mondayOf(today()),nm=addDays(mon,7);const ev=[];
@@ -1094,11 +1098,12 @@ SCREENS.profil=()=>{
   <label class="field"><span>Je suis en semaine du cycle</span></label><div class="seg" id="p-wk">${WEEKS.map((w,i)=>`<button data-act="setWeek" data-k="${i}" class="${i===ci.idx?'on':''}">Sem. ${i+1}</button>`).join('')}</div>
   <div class="h2 mt28">Réglages</div>
   <button class="row between" data-act="hapTog" style="width:100%;padding:12px 0"><div style="text-align:left"><div style="font-weight:600;font-size:14px">Vibrations</div><div class="note">Au tap, à chaque série, à la fin du repos</div></div><span class="tick ${S.prefs.haptics!==false?'on':''}" style="width:50px;height:30px;border-radius:15px;background:${S.prefs.haptics!==false?'var(--y)':'var(--tile2)'};position:relative;flex:none"><i style="position:absolute;top:3px;left:${S.prefs.haptics!==false?23:3}px;width:24px;height:24px;border-radius:12px;background:${S.prefs.haptics!==false?'#000':'#fff'};transition:left .15s"></i></span></button>
+  ${S.prefs.haptics!==false?`<div class="note" style="margin:4px 0 8px">Force (Android ; sur iPhone elle est fixe)</div><div class="seg">${[['1','Douce'],['2','Normale'],['3','Forte']].map(([k,l])=>`<button data-act="hapLv" data-k="${k}" class="${String(S.prefs.hapLevel||2)===k?'on':''}">${l}</button>`).join('')}</div>`:''}
   <div class="h2 mt28">Mes données</div><p class="note mt8">${mode}</p>
   <button class="btn sec mt12" data-act="exportData" style="height:48px;font-size:13px">Exporter mes données</button>
   <button class="btn ghost mt8" data-act="wipe">Tout effacer</button><p class="note mt16" style="text-align:center">STEP · version test</p>`;
 };
-AFTER.plan=()=>{const w=$('#calwrap');if(!w)return;let x0=null,y0=null;w.addEventListener('touchstart',(e)=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});w.addEventListener('touchend',(e)=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0)ACTS.calNext();else ACTS.calPrev();}},{passive:true});};
+AFTER.plan=()=>{const w=$('#calwrap');if(!w)return;let x0=null,y0=null;w.addEventListener('touchstart',(e)=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});w.addEventListener('touchend',(e)=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0)(hap('soft'),ACTS.calNext());else (hap('soft'),ACTS.calPrev());}},{passive:true});};
 document.addEventListener('change',(e)=>{const k=e.target.dataset&&e.target.dataset.pf;if(!k)return;const v=e.target.value;if(k==='name')S.profile.name=(v||'Louis').trim();else{const n=parseFloat(String(v).replace(',','.'));if(isFinite(n))S.profile[k]=n;}save();});
 Object.assign(ACTS,{
   tabPlan:()=>{R.stack=[];toTab('plan');},tabGear:()=>{R.stack=[];toTab('gear');},
