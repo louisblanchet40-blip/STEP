@@ -203,6 +203,18 @@ hr{border:0;height:1px;background:var(--tile2);margin:16px 0}
 .tk i{pointer-events:none}
 .tk span{display:block;height:16px;margin-top:4px;font-size:11px;font-weight:600;color:#8E8E93;white-space:nowrap}
 .rmark{position:absolute;left:50%;top:-4px;width:0;height:0;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--y);pointer-events:none}
+
+/* Contour d'écran lumineux (validation d'une série) : un anneau de couleurs qui tourne autour de l'écran */
+.glow{position:absolute;inset:0;z-index:90;pointer-events:none;opacity:0;border-radius:46px;overflow:hidden}
+.glow.soft{filter:blur(16px)}
+.glow .gr{position:absolute;inset:0;border-radius:inherit;padding:9px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);overflow:hidden}
+.glow.soft .gr{padding:22px}
+.glow.thin .gr{padding:3px}
+.glow .gr b{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:conic-gradient(#FF8A1F,#F6FF8A,#FF5FA2,#FF8A1F,#F6FF8A,#FFB020,#FF5FA2,#FF8A1F);will-change:transform}
+.glow.play{animation:glowio 1.7s cubic-bezier(.2,.7,.3,1) both}
+.glow.play .gr b{animation:glowspin 1.7s linear both}
+@keyframes glowio{0%{opacity:0;transform:scale(1.05)}16%{opacity:1;transform:scale(1)}62%{opacity:.95}100%{opacity:0;transform:scale(1)}}
+@keyframes glowspin{from{transform:rotate(0)}to{transform:rotate(300deg)}}
 </style></head><body><div id="app"><div id="screen"></div><nav class="tabbar" id="tabbar"></nav></div><script>
 const STAR_PATH="M195.1,80.7 L193.8,80.7 L190.5,79.2 L187.8,78.7 L186.5,79.2 L184.5,78.6 L180.5,79.5 L179.7,79.2 L177.9,80.3 L176.8,79.9 L173.8,81.1 L172.6,81.0 L168.7,82.1 L165.5,84.6 L163.5,85.2 L163.8,86.3 L162.2,86.1 L161.4,87.4 L160.1,87.9 L159.0,87.4 L159.2,88.1 L158.1,89.5 L155.6,90.6 L155.4,91.5 L154.1,92.1 L151.4,95.5 L148.7,97.4 L146.5,100.1 L144.3,100.8 L144.2,102.3 L142.2,104.3 L141.1,104.7 L140.5,105.7 L138.2,106.5 L136.4,108.2 L134.5,108.6 L133.3,110.4 L133.0,109.9 L132.1,110.4 L131.4,109.9 L128.2,110.9 L126.6,110.7 L124.0,112.4 L122.2,111.9 L121.8,112.9 L121.5,112.0 L117.7,110.6 L112.6,110.4 L111.1,110.9 L109.9,110.3 L108.3,110.4 L104.5,109.3 L101.9,109.5 L99.9,108.8 L96.3,108.9 L95.6,108.5 L87.1,109.2 L74.2,112.2 L69.4,115.5 L67.7,116.0 L67.2,117.8 L65.7,118.7 L63.8,121.7 L62.0,128.2 L62.1,135.4 L63.2,141.0 L64.2,143.7 L64.8,143.7 L66.6,148.9 L67.3,149.4 L67.6,151.2 L69.2,153.9 L73.5,158.6 L73.7,159.8 L77.0,162.1 L80.4,166.1 L82.3,166.9 L85.2,169.5 L86.8,171.9 L88.9,173.8 L89.1,174.8 L90.6,175.2 L92.3,178.7 L93.0,178.6 L95.5,185.4 L95.1,186.3 L95.3,188.0 L96.4,189.4 L96.2,191.1 L97.1,193.2 L94.8,199.1 L94.8,201.1 L93.9,202.0 L93.1,204.4 L93.3,206.1 L92.8,208.6 L93.4,210.5 L92.4,212.5 L92.5,215.1 L91.6,217.8 L92.5,220.3 L91.7,220.9 L92.8,222.3 L92.1,226.7 L92.9,229.5 L92.4,230.7 L93.1,237.1 L94.1,238.1 L96.0,245.9 L98.9,248.0 L100.4,250.2 L104.0,251.5 L104.7,252.5 L107.0,253.2 L110.7,252.8 L111.7,253.3 L114.8,253.0 L117.4,252.0 L119.8,252.0 L120.2,251.2 L124.5,251.2 L127.1,249.6 L129.2,249.4 L136.8,245.5 L143.1,241.0 L146.0,236.6 L148.0,234.9 L148.8,234.8 L148.7,234.2 L150.9,231.9 L150.9,231.2 L153.3,229.7 L154.9,227.7 L155.6,227.8 L156.4,226.4 L157.5,226.2 L157.6,225.5 L162.0,222.5 L166.1,221.5 L166.8,220.8 L169.4,221.3 L170.1,220.6 L171.4,220.5 L172.4,221.3 L172.8,221.0 L173.8,221.4 L175.6,221.3 L177.0,220.5 L178.6,221.2 L179.4,220.2 L180.3,221.3 L182.4,222.4 L187.4,222.8 L188.7,223.6 L191.4,223.7 L194.6,225.1 L196.6,224.7 L199.7,225.6 L202.4,224.9 L208.9,225.3 L209.9,225.7 L213.7,224.5 L217.4,224.8 L219.5,224.1 L222.9,224.2 L224.5,223.6 L225.5,222.5 L227.5,223.0 L229.5,221.4 L231.2,221.4 L232.9,220.3 L234.9,218.0 L237.6,212.6 L237.2,210.8 L237.8,209.9 L237.9,206.1 L237.3,202.6 L236.7,202.1 L237.3,200.4 L236.1,196.5 L236.0,193.5 L235.2,192.9 L234.7,190.9 L233.5,189.7 L233.8,188.9 L232.8,185.9 L228.8,180.2 L228.4,177.5 L226.6,176.3 L225.6,174.5 L224.0,173.7 L220.6,169.3 L218.7,168.7 L216.6,165.7 L213.3,163.7 L210.2,159.8 L207.1,156.9 L206.8,154.8 L207.2,154.4 L206.0,153.8 L203.3,148.5 L202.8,139.1 L204.0,135.6 L204.0,133.9 L205.2,132.9 L205.5,130.3 L208.0,125.1 L208.6,120.7 L209.5,120.5 L208.7,117.0 L209.8,115.7 L209.3,114.3 L210.1,112.7 L209.5,110.1 L210.0,108.7 L209.4,108.1 L208.9,104.4 L208.2,104.2 L208.2,101.4 L207.6,99.3 L206.6,98.5 L207.0,97.4 L205.7,95.5 L205.4,93.6 L204.4,92.1 L203.7,92.6 L202.9,92.3 L202.8,93.3 L202.3,93.2 L202.5,91.7 L203.3,91.7 L204.1,90.6 L201.6,86.8 L201.9,85.8 L199.6,83.7 L197.9,83.2Z";
 const STAR_EYES=[{"x": 152.5, "y": 133.7, "ang": 72.3, "d": "M149.1,120.6 L151.0,120.8 L151.5,120.4 L153.1,121.0 L155.5,122.8 L156.4,123.8 L156.5,124.8 L157.1,125.5 L157.5,127.7 L158.4,129.4 L158.4,130.0 L158.7,130.2 L158.6,131.8 L158.9,133.0 L159.9,134.5 L159.8,135.4 L160.6,136.5 L160.4,137.2 L161.4,138.6 L160.9,140.4 L161.1,141.6 L160.7,142.0 L160.0,144.2 L158.2,146.0 L156.9,146.0 L155.2,147.1 L153.6,146.4 L152.3,146.2 L151.9,145.5 L151.3,145.4 L150.7,144.8 L150.3,144.1 L149.6,143.8 L149.4,143.2 L148.5,142.0 L148.1,140.5 L147.4,139.7 L147.1,137.8 L146.8,137.2 L146.1,136.7 L146.4,135.9 L145.9,135.7 L146.0,135.1 L145.5,134.4 L145.1,133.2 L145.4,132.5 L144.8,131.5 L145.0,130.1 L143.9,128.0 L144.2,127.0 L143.9,125.7 L145.0,124.3 L145.0,123.3 L146.0,122.4Z"}, {"x": 173.8, "y": 127.1, "ang": 71.9, "d": "M166.4,115.2 L167.2,115.1 L169.1,113.9 L170.3,113.8 L171.4,113.3 L173.7,114.2 L175.6,116.1 L175.7,116.7 L177.0,116.7 L177.7,117.6 L178.1,117.6 L177.8,118.7 L177.3,119.1 L177.2,120.1 L177.5,120.1 L177.7,119.5 L177.9,119.6 L177.9,120.3 L178.6,121.1 L178.3,122.3 L179.3,123.0 L179.8,123.8 L179.7,124.9 L180.1,126.1 L180.7,126.2 L181.5,128.1 L181.4,129.0 L181.9,129.9 L181.8,131.1 L182.3,132.1 L182.1,135.8 L182.6,136.6 L182.8,137.6 L183.6,137.2 L184.0,137.3 L184.0,138.4 L183.7,138.6 L181.8,139.1 L181.3,138.8 L180.7,138.9 L180.1,138.7 L179.3,139.0 L178.8,140.3 L177.9,139.9 L177.0,140.6 L176.5,140.5 L176.1,140.7 L174.5,140.3 L172.7,139.3 L171.9,139.3 L171.5,138.3 L170.4,137.5 L169.4,135.4 L169.5,134.7 L169.1,134.1 L169.3,133.4 L168.3,132.1 L167.9,129.9 L167.0,128.9 L166.5,127.1 L166.8,126.7 L166.5,126.2 L166.7,125.4 L165.7,124.8 L166.1,123.8 L165.8,123.7 L165.8,123.0 L164.8,121.9 L165.1,121.3 L164.6,120.5 L164.8,119.3 L165.4,118.6 L165.4,116.5Z"}];
@@ -512,6 +524,14 @@ function hap(kind){
 const ACTS={back:()=>back(),close:()=>closeSheet()};
 const RN=()=>render($('#screen').scrollTop,true);
 
+/* contour lumineux : à appeler quand une série est validée */
+function glowBorder(){try{
+  const app=document.getElementById('app');if(!app||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  app.querySelectorAll('.glow').forEach(g=>g.remove());
+  const mk=(cls)=>{const g=document.createElement('div');g.className='glow '+cls;g.innerHTML='<div class="gr"><b></b></div>';app.appendChild(g);void g.offsetWidth;g.classList.add('play');setTimeout(()=>g.remove(),1900);};
+  mk('soft');mk('thin');
+}catch(e){}}
+
 /* ===== Écrans (1/2) : démarrage, accueil, lancer, séance ===== */
 const SCREENS={};
 const cdSecs=()=>{const n=new Date();return Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000));};
@@ -703,7 +723,7 @@ SCREENS.exo=()=>{
 ONSTEP.kg=(v)=>{S.session.cur.kg=v;save();};ONSTEP.reps=(v)=>{S.session.cur.reps=v;save();};
 AFTER.exo=()=>{const s=S.session;if(!s||!s.rest)return;const tick=()=>{const left=Math.max(0,Math.round((s.rest.end-Date.now())/1000));const el=$('#rc');if(el)el.textContent=fmtClock(left);const rg=$('#rg');if(rg)rg.setAttribute('stroke-dashoffset',String(163.4*(1-left/s.rest.total)));if(left<=0){hap('rest');s.rest=null;save();render();}};tick();every(250,tick);};
 Object.assign(ACTS,{
-  setDone:()=>{hap('ok');const s=S.session,it=curItem(),e=EXBY[it.id],c=s.cur;it.done.push({kg:c.kg,reps:c.reps});S.last[e.id]={kg:c.kg,reps:c.reps};
+  setDone:()=>{hap('ok');glowBorder();const s=S.session,it=curItem(),e=EXBY[it.id],c=s.cur;it.done.push({kg:c.kg,reps:c.reps});S.last[e.id]={kg:c.kg,reps:c.reps};
     if(s.items.every(i=>i.done.length>=i.sets)){save();finishSession();return;}
     const secs=(e.c?90:60)+(it.done.length>=it.sets?15:0);
     if(it.done.length>=it.sets)s.idx=nextIdx(s.idx+1);
